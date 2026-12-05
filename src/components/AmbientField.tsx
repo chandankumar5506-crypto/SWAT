@@ -20,24 +20,32 @@ export const AmbientField: React.FC = () => {
     let curX = targetX;
     let curY = targetY;
 
+    const tick = () => {
+      rafId = 0;
+      const dx = targetX - curX;
+      const dy = targetY - curY;
+      curX += dx * 0.1;
+      curY += dy * 0.1;
+      spotlight.style.transform = `translate3d(${curX - 280}px, ${curY - 280}px, 0)`;
+      if (Math.abs(dx) > 0.2 || Math.abs(dy) > 0.2) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
     const onMove = (e: MouseEvent) => {
       targetX = e.clientX;
       targetY = e.clientY;
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(tick);
+      }
     };
 
-    const tick = () => {
-      curX += (targetX - curX) * 0.1;
-      curY += (targetY - curY) * 0.1;
-      spotlight.style.transform = `translate3d(${curX - 280}px, ${curY - 280}px, 0)`;
-      rafId = window.requestAnimationFrame(tick);
-    };
-
+    spotlight.style.transform = `translate3d(${curX - 280}px, ${curY - 280}px, 0)`;
     window.addEventListener("mousemove", onMove, { passive: true });
-    rafId = window.requestAnimationFrame(tick);
 
     return () => {
       window.removeEventListener("mousemove", onMove);
-      window.cancelAnimationFrame(rafId);
+      if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, []);
 

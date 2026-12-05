@@ -141,7 +141,7 @@ export const BinarySearchVisualizer: React.FC<BinarySearchVisualizerProps> = ({
                 }}
                 disabled={activeStepIdx === 0}
                 aria-label="Previous iteration"
-                className="p-1.5 border border-white/15 text-zinc-200 disabled:opacity-35 hover:border-[#F5FF00] cursor-pointer disabled:cursor-not-allowed"
+                className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] p-2 border border-white/15 text-zinc-200 disabled:opacity-35 hover:border-[#F5FF00] cursor-pointer disabled:cursor-not-allowed"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -156,7 +156,7 @@ export const BinarySearchVisualizer: React.FC<BinarySearchVisualizerProps> = ({
                     setIsPlaying((p) => !p);
                   }
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-[11px] font-bold uppercase bg-[#F5FF00] text-[#050505] hover:bg-[#e5ef00] rounded-sm cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 py-2 font-mono text-[11px] font-bold uppercase bg-[#F5FF00] text-[#050505] hover:bg-[#e5ef00] rounded-sm cursor-pointer"
               >
                 {isPlaying ? (
                   <>
@@ -183,7 +183,7 @@ export const BinarySearchVisualizer: React.FC<BinarySearchVisualizerProps> = ({
                 }}
                 disabled={activeStepIdx >= REFERENCE_SIMULATION_STEPS.length - 1}
                 aria-label="Next iteration"
-                className="p-1.5 border border-white/15 text-zinc-200 disabled:opacity-35 hover:border-[#F5FF00] cursor-pointer disabled:cursor-not-allowed"
+                className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] p-2 border border-white/15 text-zinc-200 disabled:opacity-35 hover:border-[#F5FF00] cursor-pointer disabled:cursor-not-allowed"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -195,7 +195,7 @@ export const BinarySearchVisualizer: React.FC<BinarySearchVisualizerProps> = ({
                   setActiveStepIdx(0);
                 }}
                 aria-label="Reset visualizer"
-                className="p-1.5 border border-white/15 text-zinc-300 hover:border-[#F5FF00] cursor-pointer"
+                className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] p-2 border border-white/15 text-zinc-300 hover:border-[#F5FF00] cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
               </button>
@@ -231,24 +231,25 @@ export const BinarySearchVisualizer: React.FC<BinarySearchVisualizerProps> = ({
       {(!isUnlocked || !hasStartedVisual) && (
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[11px] text-zinc-500">SCRATCHPAD:</span>
+            <span className="font-mono text-[11px] text-zinc-400">SCRATCHPAD:</span>
             <div className="inline-flex border border-white/15 bg-[#050505]">
               {(["low", "mid", "high"] as const).map((m) => (
                 <button
                   key={m}
                   type="button"
+                  aria-pressed={scratchMode === m}
                   onClick={() => setScratchMode(m)}
-                  className={`px-2.5 py-1 font-mono text-[11px] uppercase transition-colors cursor-pointer ${
+                  className={`min-h-[36px] px-3 py-1 font-mono text-[11px] uppercase transition-colors cursor-pointer ${
                     scratchMode === m
                       ? "bg-[#F5FF00] text-[#050505] font-bold"
-                      : "text-zinc-400 hover:text-white"
+                      : "text-zinc-300 hover:text-white"
                   }`}
                 >
                   {m}
                 </button>
               ))}
             </div>
-            <span className="text-zinc-500 text-[11px]">Click an index card to mark</span>
+            <span className="text-zinc-400 text-[11px]">Click an index card to mark</span>
           </div>
 
           {(scratchLow !== null || scratchMid !== null || scratchHigh !== null) && (
@@ -284,14 +285,29 @@ export const BinarySearchVisualizer: React.FC<BinarySearchVisualizerProps> = ({
           const isHigh = highPtr === idx;
           const isFound = Boolean(currentStep?.found && isMid);
 
+          const pointerLabels = [
+            isLow ? "LOW" : null,
+            isMid ? "MID" : null,
+            isHigh ? "HIGH" : null,
+          ]
+            .filter(Boolean)
+            .join(", ");
+          const cardAriaLabel = `Index ${idx}, value ${value}${
+            pointerLabels ? `, marked ${pointerLabels}` : ""
+          }${isEliminated ? ", eliminated from search range" : ""}${
+            isFound ? ", target found" : ""
+          }`;
+
           return (
             <motion.button
               key={idx}
               type="button"
+              aria-label={cardAriaLabel}
+              aria-pressed={!currentStep ? isLow || isMid || isHigh : undefined}
               onClick={() => handleCardClick(idx)}
               initial={{ opacity: 0, y: 12 }}
               animate={{
-                opacity: isEliminated ? 0.25 : 1,
+                opacity: isEliminated ? 0.35 : 1,
                 scale: isFound ? 1.07 : isMid ? 1.03 : isEliminated ? 0.93 : 1,
                 y: 0,
               }}
@@ -328,11 +344,11 @@ export const BinarySearchVisualizer: React.FC<BinarySearchVisualizerProps> = ({
                 />
               )}
 
-              <div className="font-mono text-[10px] text-zinc-500">[{idx}]</div>
+              <div className="font-mono text-[10px] text-zinc-400">[{idx}]</div>
               <div
                 className={`font-mono text-base sm:text-lg font-bold tabular-nums mt-0.5 ${
                   isEliminated
-                    ? "line-through text-zinc-600"
+                    ? "line-through text-zinc-400"
                     : isMid
                       ? "text-[#F5FF00]"
                       : "text-white"
@@ -371,7 +387,7 @@ export const BinarySearchVisualizer: React.FC<BinarySearchVisualizerProps> = ({
                   </motion.span>
                 )}
                 {!isLow && !isMid && !isHigh && (
-                  <span className={isEliminated ? "text-zinc-600" : "text-transparent select-none"}>
+                  <span className={isEliminated ? "text-zinc-400" : "text-transparent select-none"}>
                     {isEliminated ? "OUT" : "-"}
                   </span>
                 )}
@@ -388,6 +404,7 @@ export const BinarySearchVisualizer: React.FC<BinarySearchVisualizerProps> = ({
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.24 }}
+          aria-live="polite"
           className="border border-white/15 bg-[#050505] p-4 space-y-2.5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">

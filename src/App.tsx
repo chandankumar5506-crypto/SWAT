@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import Lenis from "lenis";
 import gsap from "gsap";
@@ -8,13 +8,34 @@ import { VideoIntro } from "./components/VideoIntro.tsx";
 import { AmbientField } from "./components/AmbientField.tsx";
 import { CustomCursor } from "./components/CustomCursor.tsx";
 import { LandingPage } from "./components/LandingPage.tsx";
-import { ConceptDashboard } from "./components/ConceptDashboard.tsx";
-import { PracticeStudio } from "./components/PracticeStudio.tsx";
 import type { ClientRunState } from "./shared/binarySearchProblem.ts";
+
+const ConceptDashboard = lazy(() =>
+  import("./components/ConceptDashboard.tsx").then((m) => ({
+    default: m.ConceptDashboard,
+  }))
+);
+const PracticeStudio = lazy(() =>
+  import("./components/PracticeStudio.tsx").then((m) => ({
+    default: m.PracticeStudio,
+  }))
+);
 
 gsap.registerPlugin(ScrollTrigger);
 
 const INTRO_SESSION_KEY = "learnmate_intro_seen";
+
+function RouteFallback() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="min-h-[calc(100vh-64px)] flex items-center justify-center px-4 text-zinc-300 font-mono text-xs tracking-widest uppercase"
+    >
+      LOADING WORKSPACE...
+    </div>
+  );
+}
 
 export default function App() {
   const [showIntro, setShowIntro] = useState<boolean>(() => {
@@ -133,6 +154,13 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen bg-[#050505] text-white overflow-x-hidden">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:bg-[#F5FF00] focus:text-[#050505] focus:font-mono focus:text-xs focus:font-bold focus:uppercase"
+      >
+        Skip to main content
+      </a>
+
       <AmbientField />
       <CustomCursor />
       {showIntro && (
@@ -155,7 +183,7 @@ export default function App() {
         primaryActionLabel={primaryLabel}
       />
 
-      <main className="relative z-10">
+      <main id="main-content" tabIndex={-1} className="relative z-10 focus:outline-none">
         <AnimatePresence
           mode="wait"
           onExitComplete={() => {
@@ -186,10 +214,12 @@ export default function App() {
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
             >
-              <ConceptDashboard
-                mode={currentView}
-                onStartPractice={() => handleNavigate("tutor")}
-              />
+              <Suspense fallback={<RouteFallback />}>
+                <ConceptDashboard
+                  mode={currentView}
+                  onStartPractice={() => handleNavigate("tutor")}
+                />
+              </Suspense>
             </motion.div>
           )}
 
@@ -201,13 +231,15 @@ export default function App() {
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
             >
-              <PracticeStudio
-                runState={runState}
-                isInitializing={isInitializingRun}
-                initError={initError}
-                onStartNewRun={startNewRun}
-                onUpdateRunState={setRunState}
-              />
+              <Suspense fallback={<RouteFallback />}>
+                <PracticeStudio
+                  runState={runState}
+                  isInitializing={isInitializingRun}
+                  initError={initError}
+                  onStartNewRun={startNewRun}
+                  onUpdateRunState={setRunState}
+                />
+              </Suspense>
             </motion.div>
           )}
         </AnimatePresence>

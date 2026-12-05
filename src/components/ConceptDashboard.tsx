@@ -141,7 +141,7 @@ export const ConceptDashboard: React.FC<ConceptDashboardProps> = ({
                 </p>
 
                 <div className="border border-white/15 bg-[#050505] p-4 space-y-2">
-                  <div className="flex items-center justify-between font-mono text-[11px] text-zinc-500">
+                  <div className="flex items-center justify-between font-mono text-[11px] text-zinc-400">
                     <span>INDICES 0 THROUGH 8</span>
                     <span>LENGTH = {PRACTICE_ARRAY.length}</span>
                   </div>
@@ -223,12 +223,13 @@ export const ConceptDashboard: React.FC<ConceptDashboardProps> = ({
                 <div className="border-t border-white/10 pt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="border border-white/10 bg-[#050505] p-4 space-y-1.5 hover:border-[#F5FF00]/40 transition-colors">
                     <p className="font-mono text-xs font-semibold text-white">
-                      INITIAL LOW &amp; HIGH
+                      INITIAL LOW &amp; HIGH (ZERO-BASED INDEXING)
                     </p>
                     <p className="text-xs sm:text-sm text-zinc-300">
-                      Set <code className="font-mono text-[#F5FF00]">low = 0</code> and{" "}
-                      <code className="font-mono text-[#F5FF00]">high = n - 1</code> to cover the
-                      full array of length <code className="font-mono">n</code>.
+                      Arrays use zero-based indices (<code className="font-mono">0</code> to{" "}
+                      <code className="font-mono">n - 1</code>). Set{" "}
+                      <code className="font-mono text-[#F5FF00]">low = 0</code> and{" "}
+                      <code className="font-mono text-[#F5FF00]">high = n - 1</code>.
                     </p>
                   </div>
 
@@ -333,7 +334,7 @@ export const ConceptDashboard: React.FC<ConceptDashboardProps> = ({
                               : "border-white/5 bg-[#050505]/40 text-zinc-700"
                         }`}
                       >
-                        <div className="font-mono text-[10px] text-zinc-500">[{idx}]</div>
+                        <div className="font-mono text-[10px] text-zinc-400">[{idx}]</div>
                         <div className="font-mono text-sm font-bold tabular-nums mt-0.5">{val}</div>
                         <div className="font-mono text-[9px] font-semibold mt-1 h-3">
                           {isMid
@@ -356,6 +357,7 @@ export const ConceptDashboard: React.FC<ConceptDashboardProps> = ({
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.22 }}
+                  aria-live="polite"
                   className="border border-white/10 bg-[#050505] p-4 space-y-2 text-sm"
                 >
                   <div className="flex items-center justify-between font-mono text-[11px] text-zinc-400">
@@ -368,7 +370,7 @@ export const ConceptDashboard: React.FC<ConceptDashboardProps> = ({
                     Compare <code className="font-mono text-[#F5FF00]">arr[{currentExampleStep.mid}] = {currentExampleStep.midValue}</code>:{" "}
                     {currentExampleStep.comparison}
                   </p>
-                  <p className="text-zinc-400 text-xs sm:text-sm">{currentExampleStep.action}</p>
+                  <p className="text-zinc-300 text-xs sm:text-sm">{currentExampleStep.action}</p>
                 </motion.div>
               </div>
 
@@ -378,7 +380,7 @@ export const ConceptDashboard: React.FC<ConceptDashboardProps> = ({
                     type="button"
                     onClick={() => setExampleStepIndex((i) => Math.max(0, i - 1))}
                     disabled={exampleStepIndex === 0}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 font-mono text-xs border border-white/15 text-zinc-200 disabled:opacity-35 hover:border-[#F5FF00] cursor-pointer disabled:cursor-not-allowed"
+                    className="inline-flex items-center justify-center gap-1 min-h-[40px] px-3.5 py-2 font-mono text-xs border border-white/15 text-zinc-200 disabled:opacity-35 hover:border-[#F5FF00] cursor-pointer disabled:cursor-not-allowed"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
                     PREV
@@ -391,7 +393,7 @@ export const ConceptDashboard: React.FC<ConceptDashboardProps> = ({
                       )
                     }
                     disabled={exampleStepIndex === CONCEPT_EXAMPLE_STEPS.length - 1}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 font-mono text-xs border border-white/15 text-zinc-200 disabled:opacity-35 hover:border-[#F5FF00] cursor-pointer disabled:cursor-not-allowed"
+                    className="inline-flex items-center justify-center gap-1 min-h-[40px] px-3.5 py-2 font-mono text-xs border border-white/15 text-zinc-200 disabled:opacity-35 hover:border-[#F5FF00] cursor-pointer disabled:cursor-not-allowed"
                   >
                     NEXT
                     <ChevronRight className="w-3.5 h-3.5" />
@@ -400,7 +402,7 @@ export const ConceptDashboard: React.FC<ConceptDashboardProps> = ({
                     type="button"
                     onClick={() => setExampleStepIndex(0)}
                     aria-label="Reset sample walkthrough"
-                    className="p-1.5 border border-white/15 text-zinc-300 hover:border-[#F5FF00] cursor-pointer"
+                    className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] p-2 border border-white/15 text-zinc-300 hover:border-[#F5FF00] cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                   </button>

@@ -36,28 +36,41 @@ export const CustomCursor: React.FC = () => {
       );
     };
 
+    const scheduleRender = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(render);
+      }
+    };
+
     const onMouseMove = (e: MouseEvent) => {
       mouseX = e.clientX;
       mouseY = e.clientY;
       hoveringInteractive = isInteractiveEl(e.target);
+      scheduleRender();
     };
 
     const onMouseDown = () => {
       clicking = true;
+      scheduleRender();
     };
 
     const onMouseUp = () => {
       clicking = false;
+      scheduleRender();
     };
 
     const onMouseLeave = () => {
       mouseX = -100;
       mouseY = -100;
+      scheduleRender();
     };
 
     const render = () => {
-      ringX += (mouseX - ringX) * 0.18;
-      ringY += (mouseY - ringY) * 0.18;
+      rafId = 0;
+      const dx = mouseX - ringX;
+      const dy = mouseY - ringY;
+      ringX += dx * 0.18;
+      ringY += dy * 0.18;
 
       const scale = clicking ? 0.82 : hoveringInteractive ? 1.55 : 1;
       ring.style.transform = `translate3d(${ringX - 16}px, ${ringY - 16}px, 0) scale(${scale})`;
@@ -68,21 +81,22 @@ export const CustomCursor: React.FC = () => {
         clicking ? 1.4 : 1
       })`;
 
-      rafId = window.requestAnimationFrame(render);
+      if (Math.abs(dx) > 0.15 || Math.abs(dy) > 0.15) {
+        rafId = window.requestAnimationFrame(render);
+      }
     };
 
     window.addEventListener("mousemove", onMouseMove, { passive: true });
     window.addEventListener("mousedown", onMouseDown);
     window.addEventListener("mouseup", onMouseUp);
     document.addEventListener("mouseleave", onMouseLeave);
-    rafId = window.requestAnimationFrame(render);
 
     return () => {
       window.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("mousedown", onMouseDown);
       window.removeEventListener("mouseup", onMouseUp);
       document.removeEventListener("mouseleave", onMouseLeave);
-      window.cancelAnimationFrame(rafId);
+      if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, [enabled]);
 

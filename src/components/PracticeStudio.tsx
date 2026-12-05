@@ -49,12 +49,14 @@ export const PracticeStudio: React.FC<PracticeStudioProps> = ({
   const [visualizerResetSignal, setVisualizerResetSignal] = useState(0);
   const [showWorkedTraceToggle, setShowWorkedTraceToggle] = useState(false);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
+  const submitLockRef = useRef(false);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [runState?.messages.length, isSubmitting, fallbackError]);
 
   const handleNewRunClick = async () => {
+    if (submitLockRef.current) return;
     setDraft("");
     setFallbackError(null);
     setShowWorkedTraceToggle(false);
@@ -63,7 +65,10 @@ export const PracticeStudio: React.FC<PracticeStudioProps> = ({
   };
 
   const submitMessageText = async (textToSubmit: string) => {
-    if (!runState || runState.status !== "active" || isSubmitting) return;
+    if (!runState || runState.status !== "active" || isSubmitting || submitLockRef.current) {
+      return;
+    }
+    submitLockRef.current = true;
     setIsSubmitting(true);
     setFallbackError(null);
 
@@ -102,6 +107,7 @@ export const PracticeStudio: React.FC<PracticeStudioProps> = ({
         pendingInput: textToSubmit,
       });
     } finally {
+      submitLockRef.current = false;
       setIsSubmitting(false);
     }
   };
@@ -313,7 +319,7 @@ export const PracticeStudio: React.FC<PracticeStudioProps> = ({
                           ? "border-[#F5FF00]/60 bg-[#F5FF00]/10 text-white"
                           : isCurrent
                             ? "border-white/40 bg-white/[0.04] text-[#F5FF00]"
-                            : "border-white/10 bg-[#050505] text-zinc-600"
+                            : "border-white/10 bg-[#050505] text-zinc-400"
                       }`}
                     >
                       <div className="text-[10px]">ATTEMPT 0{turn}</div>
@@ -357,12 +363,12 @@ export const PracticeStudio: React.FC<PracticeStudioProps> = ({
                     <span className="text-[#F5FF00] font-bold">
                       TURN {turnsUsed} OF {maxTurns}
                     </span>
-                    <span className="text-zinc-600" aria-hidden="true">·</span>
+                    <span className="text-zinc-500" aria-hidden="true">·</span>
                     <span className="text-zinc-300">
                       HINTS {hintsUsed} / {maxAllowedHints}
                     </span>
                   </div>
-                  <p className="text-[11px] text-zinc-500">
+                  <p className="text-[11px] text-zinc-400">
                     Socratic evaluation grounded in the Binary Search Concept Card
                   </p>
                 </div>
@@ -372,7 +378,7 @@ export const PracticeStudio: React.FC<PracticeStudioProps> = ({
                     type="button"
                     onClick={() => void handleShowSolution()}
                     disabled={isRunCompleted || isRevealing || isSubmitting}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 font-mono text-[11px] font-semibold uppercase border border-white/20 text-zinc-200 hover:border-[#FF6B2C] hover:text-[#FF6B2C] disabled:opacity-35 rounded-sm transition-colors cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 font-mono text-[11px] font-semibold uppercase border border-white/20 text-zinc-200 hover:border-[#FF6B2C] hover:text-[#FF6B2C] disabled:opacity-35 rounded-sm transition-colors cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
                   >
                     <Eye className="w-3.5 h-3.5" />
                     {isRevealing ? "REVEALING..." : "SHOW SOLUTION"}
@@ -382,7 +388,7 @@ export const PracticeStudio: React.FC<PracticeStudioProps> = ({
                     type="button"
                     strength={0.2}
                     onClick={() => void handleNewRunClick()}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 font-mono text-[11px] font-bold uppercase bg-[#F5FF00] text-[#050505] hover:bg-[#e5ef00] rounded-sm transition-colors cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 font-mono text-[11px] font-bold uppercase bg-[#F5FF00] text-[#050505] hover:bg-[#e5ef00] rounded-sm transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     START NEW RUN
@@ -391,7 +397,12 @@ export const PracticeStudio: React.FC<PracticeStudioProps> = ({
               </div>
 
               {/* Conversation Stream */}
-              <div className="p-5 space-y-5 max-h-[540px] overflow-y-auto bg-[#050505]/90">
+              <div
+                role="log"
+                aria-live="polite"
+                aria-label="Tutoring conversation history"
+                className="p-5 space-y-5 max-h-[540px] overflow-y-auto bg-[#050505]/90"
+              >
                 {runState?.messages.map((msg) => {
                   const isStudent = msg.role === "student";
                   return (
@@ -404,8 +415,8 @@ export const PracticeStudio: React.FC<PracticeStudioProps> = ({
                         isStudent ? "items-end" : "items-start"
                       } space-y-1.5`}
                     >
-                      <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] tracking-wider text-zinc-500">
-                        <span className={isStudent ? "text-zinc-300 font-semibold" : "text-[#F5FF00] font-semibold"}>
+                      <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] tracking-wider text-zinc-400">
+                        <span className={isStudent ? "text-zinc-200 font-semibold" : "text-[#F5FF00] font-semibold"}>
                           {isStudent ? "YOU" : "LEARNMATE AI"}
                         </span>
                         {msg.turnNumber !== undefined && (
@@ -486,11 +497,13 @@ export const PracticeStudio: React.FC<PracticeStudioProps> = ({
                   );
                 })}
 
-                {/* Dynamic AI Thinking Indicator with Animated Yellow Particles & Pulsing Ring */}
+                {/* Dynamic AI Thinking Indicator */}
                 {isSubmitting && (
                   <motion.div
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
+                    role="status"
+                    aria-live="polite"
                     className="flex flex-col items-start space-y-1.5"
                   >
                     <span className="font-mono text-[10px] tracking-wider text-[#F5FF00] font-semibold">
@@ -567,6 +580,7 @@ export const PracticeStudio: React.FC<PracticeStudioProps> = ({
                     <textarea
                       id="tutor-explanation-input"
                       rows={3}
+                      maxLength={4000}
                       value={draft}
                       onChange={(e) => setDraft(e.target.value)}
                       onKeyDown={handleKeyDown}
@@ -576,7 +590,7 @@ export const PracticeStudio: React.FC<PracticeStudioProps> = ({
                           ? "Run complete. Click START NEW RUN to attempt a fresh trace."
                           : "Explain initial low/high, each mid index and value, low/high updates, final index, and middle elements inspected..."
                       }
-                      className="w-full border border-white/15 bg-[#050505] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#F5FF00] disabled:opacity-50 resize-none transition-colors"
+                      className="w-full border border-white/15 bg-[#050505] px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#F5FF00] disabled:opacity-50 resize-none transition-colors"
                     />
                   </div>
 
@@ -584,24 +598,31 @@ export const PracticeStudio: React.FC<PracticeStudioProps> = ({
                     type="submit"
                     strength={0.2}
                     disabled={isRunCompleted || isSubmitting}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider bg-[#F5FF00] text-[#050505] hover:bg-[#e5ef00] disabled:opacity-40 rounded-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-not-allowed"
+                    className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider bg-[#F5FF00] text-[#050505] hover:bg-[#e5ef00] disabled:opacity-40 rounded-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-not-allowed"
                   >
                     <Send className="w-3.5 h-3.5" />
                     {isSubmitting ? "THINKING..." : "SUBMIT"}
                   </MagneticButton>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-zinc-500">
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-zinc-400">
                   <span>
                     {isRunCompleted
                       ? "NO ADDITIONAL LEARNER TURNS ALLOWED AFTER COMPLETION."
                       : "EACH SUBMISSION CONSUMES 1 TURN · ENTER TO SUBMIT · SHIFT+ENTER FOR NEW LINE"}
                   </span>
-                  {runState?.clarificationUsedInTurn1 && !isRunCompleted && (
-                    <span className="text-[#FF6B2C]">
-                      CLARIFICATION USED IN TURN 1 · MAX 1 HINT THIS RUN
-                    </span>
-                  )}
+                  <div className="flex items-center gap-3">
+                    {!isRunCompleted && draft.length > 3200 && (
+                      <span className="tabular-nums text-zinc-300">
+                        {draft.length} / 4000
+                      </span>
+                    )}
+                    {runState?.clarificationUsedInTurn1 && !isRunCompleted && (
+                      <span className="text-[#FF6B2C]">
+                        CLARIFICATION USED IN TURN 1 · MAX 1 HINT THIS RUN
+                      </span>
+                    )}
+                  </div>
                 </div>
               </form>
             </section>

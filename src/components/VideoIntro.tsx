@@ -163,7 +163,13 @@ export const VideoIntro: React.FC<VideoIntroProps> = ({ onComplete }) => {
       role="dialog"
       aria-modal="true"
       aria-label="LearnMate AI Cinematic Introduction"
+      aria-describedby="intro-video-description"
     >
+      <p id="intro-video-description" className="sr-only">
+        Atmospheric brand introduction film for LearnMate AI, presenting the headline
+        Learn, Think, Understand and introducing an interactive Socratic learning
+        companion that helps students master Binary Search instead of simply giving answers.
+      </p>
       {/* Background Video or Fallback Poster Layer */}
       <div className="absolute inset-0 overflow-hidden bg-[#050505]">
         {!posterFailed && (
@@ -196,10 +202,12 @@ export const VideoIntro: React.FC<VideoIntroProps> = ({ onComplete }) => {
           />
         )}
 
-        {/* Subtle Particle Field + Ambient Warm Yellow/Orange Glow */}
-        <div className="pointer-events-none absolute inset-0 opacity-60">
-          <PixelParticles density={42} className="w-full h-full" />
-        </div>
+        {/* Subtle Particle Field during finale or poster fallback to avoid compositing over active video */}
+        {(stage === "finale" || videoFailed) && (
+          <div className="pointer-events-none absolute inset-0 opacity-60">
+            <PixelParticles density={42} className="w-full h-full" />
+          </div>
+        )}
 
         {/* Measured Contrast Scrims (Ensure >= 4.5:1 text legibility across all frames) */}
         <div
@@ -426,7 +434,7 @@ export const VideoIntro: React.FC<VideoIntroProps> = ({ onComplete }) => {
 
       {/* Bottom Editorial Bar + Thin Animated Progress Line */}
       <footer className="relative z-20 px-5 pb-6 pt-3 sm:px-12 sm:pb-8 space-y-3">
-        <div className="flex items-center justify-between gap-4 font-mono text-[11px] text-zinc-400">
+        <div className="flex items-center justify-between gap-4 font-mono text-[11px] text-zinc-300">
           <span className="uppercase tracking-[0.18em]">
             {stage === "finale"
               ? "READY TO BEGIN"
@@ -439,7 +447,7 @@ export const VideoIntro: React.FC<VideoIntroProps> = ({ onComplete }) => {
             <button
               type="button"
               onClick={triggerExit}
-              className="inline-flex items-center gap-1.5 text-[#F5FF00] hover:underline underline-offset-4 uppercase tracking-wider whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-2 text-[#F5FF00] hover:underline underline-offset-4 uppercase tracking-wider whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>ENTER LEARNMATE</span>
               <ArrowRight className="w-3.5 h-3.5" />

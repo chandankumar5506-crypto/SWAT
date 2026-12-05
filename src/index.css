@@ -22,6 +22,11 @@
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+
+  :focus-visible {
+    outline: 2px solid #f5ff00;
+    outline-offset: 3px;
+  }
 }
 
 .tabular-nums {

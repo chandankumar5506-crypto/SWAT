@@ -507,7 +507,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.5, delay: 0.65 }}
-                className="pt-4 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-zinc-500 uppercase tracking-wider"
+                className="pt-4 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-zinc-400 uppercase tracking-wider"
               >
                 <span>Socratic Guidance</span>
                 <span aria-hidden="true">·</span>
@@ -813,6 +813,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <img
                 src="/src/assets/images/hero_binary_search_1796446720682.jpg"
                 alt="Architectural Binary Search divide-and-conquer visualization dividing sorted elements at the middle index"
+                width={1280}
+                height={720}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 onError={() => setImageFailed(true)}
                 className="w-full aspect-video max-h-[540px] object-cover block"
