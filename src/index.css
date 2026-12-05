@@ -1,0 +1,247 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
+    --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: #050505;
+    color: #ffffff;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-outline-white {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.85);
+}
+
+.text-outline-yellow {
+  color: transparent;
+  -webkit-text-stroke: 1.5px #f5ff00;
+}
+
+.glow-yellow-sm {
+  box-shadow: 0 0 28px -6px rgba(245, 255, 0, 0.42);
+}
+
+.glow-orange-sm {
+  box-shadow: 0 0 24px -6px rgba(255, 107, 44, 0.35);
+}
+
+/* Living Architectural Grid */
+.bg-living-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+@keyframes gridDrift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-64px, -64px, 0);
+  }
+}
+
+.animate-grid-drift {
+  animation: gridDrift 28s linear infinite;
+  will-change: transform;
+}
+
+/* Smooth Moving Gradient Mesh */
+@keyframes gradientShift {
+  0%, 100% {
+    transform: translate3d(-4%, -3%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(4%, 3%, 0) scale(1.08);
+  }
+}
+
+.animate-gradient-shift {
+  animation: gradientShift 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Liquid Morphing Shapes */
+@keyframes liquidMorph {
+  0%, 100% {
+    border-radius: 42% 58% 63% 37% / 44% 39% 61% 56%;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  33% {
+    border-radius: 58% 42% 45% 55% / 55% 62% 38% 45%;
+    transform: translate3d(18px, -14px, 0) rotate(6deg);
+  }
+  66% {
+    border-radius: 36% 64% 52% 48% / 61% 42% 58% 39%;
+    transform: translate3d(-14px, 16px, 0) rotate(-5deg);
+  }
+}
+
+.animate-liquid-morph {
+  animation: liquidMorph 16s ease-in-out infinite;
+  will-change: transform, border-radius;
+}
+
+/* Continuous Slow Geometric Rotation */
+@keyframes slowSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-slow-spin {
+  animation: slowSpin 34s linear infinite;
+  will-change: transform;
+}
+
+/* Animated SVG Dashed Line Flow */
+@keyframes dashFlow {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -48;
+  }
+}
+
+.animate-dash-flow {
+  animation: dashFlow 3.2s linear infinite;
+}
+
+/* Seamless Infinite Marquee Tracks */
+@keyframes marqueeLeft {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marqueeRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-marquee-left-fast {
+  animation: marqueeLeft 26s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-right-slow {
+  animation: marqueeRight 36s linear infinite;
+  will-change: transform;
+}
+
+/* Subtle Ambient Glow Drift */
+@keyframes glowFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.22;
+  }
+  50% {
+    transform: translate3d(28px, -22px, 0) scale(1.08);
+    opacity: 0.36;
+  }
+}
+
+.animate-glow-float {
+  animation: glowFloat 14s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Traveling Yellow Highlight Sweep + Subtle Glide */
+@keyframes highlightSweep {
+  0% {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  100% {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+@keyframes highlightSheen {
+  0% {
+    transform: translate3d(-120%, 0, 0) skewX(-18deg);
+  }
+  100% {
+    transform: translate3d(240%, 0, 0) skewX(-18deg);
+  }
+}
+
+.animate-highlight-sweep {
+  animation: highlightSweep 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-highlight-sheen {
+  animation: highlightSheen 3.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Stylish Animated CTA Border Sweep */
+@keyframes ctaBorderSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-cta-border {
+  animation: ctaBorderSpin 4.5s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-grid-drift,
+  .animate-gradient-shift,
+  .animate-liquid-morph,
+  .animate-slow-spin,
+  .animate-dash-flow,
+  .animate-marquee-left-fast,
+  .animate-marquee-right-slow,
+  .animate-glow-float,
+  .animate-highlight-sweep,
+  .animate-highlight-sheen,
+  .animate-cta-border {
+    animation: none !important;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

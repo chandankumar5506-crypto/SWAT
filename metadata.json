@@ -1,0 +1,6 @@
+{
+  "name": "LearnMate AI",
+  "description": "An AI-guided Socratic learning companion for mastering Binary Search through guided discovery, misconception detection, and interactive visualization.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
